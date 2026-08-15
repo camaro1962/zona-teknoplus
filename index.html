@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZONA TEKNOPLUS - Catálogo Online</title>
+    <meta name="description" content="Catálogo online de ZONA TEKNOPLUS. Automoción, ferretería, bicicletas, hogar y más.">
+    <meta name="theme-color" content="#E30613">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔴</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'zt-red': '#E30613',
+                        'zt-red-dark': '#B8050F',
+                        'zt-black': '#111111',
+                        'zt-dark': '#1a1a1a',
+                        'zt-gray': '#2a2a2a',
+                        'zt-wa': '#25D366',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'display': ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:#0a0a0a;color:#fff;-webkit-font-smoothing:antialiased}
+        .hero-bg{background:url('https://z-cdn-media.chatglm.cn/files/548c43d8-cd34-4be4-8f58-22003fcad194.png?auth_key=1886387200-b563dfac41994651bf80ed90e2f88e7a-0-7760a6eae010d952347ff37843329070') center/cover no-repeat fixed}
+        .hero-overlay{background:linear-gradient(180deg,rgba(0,0,0,0.25) 0%,rgba(0,0,0,0.55) 50%,rgba(10,10,10,1) 100%)}
+        .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.07)}
+        .product-card{transition:all .4s cubic-bezier(.16,1,.3,1)}
+        .product-card:hover{transform:translateY(-8px);box-shadow:0 20px 60px rgba(227,6,19,0.12);border-color:rgba(227,6,19,0.4)}
+        .product-card:hover .card-img{transform:scale(1.08)}
+        .card-img{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+        .btn-wa{background:linear-gradient(135deg,#25D366 0%,#128C7E 100%);transition:all .3s ease}
+        .btn-wa:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(37,211,102,0.4)}
+        .btn-red{background:linear-gradient(135deg,#E30613 0%,#B8050F 100%);transition:all .3s ease}
+        .btn-red:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(227,6,19,0.4)}
+        .category-btn{transition:all .3s ease}
+        .category-btn.active{background:#E30613;color:white;border-color:#E30613}
+        .modal-backdrop{background:rgba(0,0,0,0.8);backdrop-filter:blur(8px)}
+        .input-field{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:white;transition:all .3s ease}
+        .input-field:focus{outline:none;border-color:#E30613;box-shadow:0 0 0 3px rgba(227,6,19,0.2)}
+        .input-field::placeholder{color:rgba(255,255,255,0.3)}
+        select.input-field option{background:#1a1a1a;color:white}
+        .toast{animation:slideInRight .4s cubic-bezier(.16,1,.3,1)}
+        @keyframes slideInRight{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+        @keyframes fadeOut{to{transform:translateX(100%);opacity:0}}
+        .badge-pulse{animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+        .empty-state{animation:float 3s ease-in-out infinite}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        .scrollbar-hide::-webkit-scrollbar{display:none}
+        .scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
+        .qty-btn{transition:all .2s ease}
+        .qty-btn:hover{background:#E30613;color:white}
+        @keyframes countUp{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+        .count-anim{animation:countUp .3s ease}
+        .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .line-clamp-1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+        .cat-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;font-size:12px;line-height:1}
+    </style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<section class="hero-bg min-h-[75vh] flex items-center justify-center relative">
+    <div class="hero-overlay absolute inset-0"></div>
+    <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
+        <div class="inline-flex items-center gap-2 glass px-5 py-2 rounded-full mb-8">
+            <span class="w-2 h-2 bg-zt-wa rounded-full badge-pulse"></span>
+            <span class="text-xs font-medium tracking-widest uppercase text-zinc-300">Catálogo en línea</span>
+        </div>
+        <h1 class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[0.9] mb-6">
+            <span class="text-zt-red">ZONA</span><br>
+            <span class="text-white">TEKNO</span><span class="text-zt-red">PLUS</span>
+        </h1>
+        <p class="text-lg md:text-xl text-zinc-400 font-light max-w-xl mx-auto mb-10 leading-relaxed">
+            Tu tienda de confianza. Automoción, ferretería, bicicletas, hogar y más.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="#catalogo" class="btn-red px-8 py-4 rounded-xl text-white font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2">
+                <i data-lucide="grid-3x3" class="w-5 h-5"></i>
+                Ver Catálogo
+            </a>
+            <a href="https://wa.me/584148865426?text=Hola%20ZONA%20TEKNOPLUS!%20Quiero%20informaci%C3%B3n%20sobre%20sus%20productos" target="_blank" class="btn-wa px-8 py-4 rounded-xl text-white font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                Escríbenos
+            </a>
+        </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+        <span class="text-[10px] tracking-[0.3em] uppercase text-zinc-500">Scroll</span>
+        <div class="w-px h-8 bg-gradient-to-b from-zinc-500 to-transparent"></div>
+    </div>
+</section>
+
+<!-- ========== TOOLBAR ========== -->
+<section id="catalogo" class="sticky top-0 z-40 bg-zt-black/90 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+        <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div class="relative w-full md:w-96">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500"></i>
+                <input type="text" id="searchInput" placeholder="Buscar productos..." class="input-field w-full pl-11 pr-4 py-3 rounded-xl text-sm">
+            </div>
+            <div class="flex gap-2 overflow-x-auto scrollbar-hide w-full md:w-auto pb-1 md:pb-0">
+                <button onclick="filterCategory('all')" class="category-btn active whitespace-nowrap px-4 py-2 rounded-lg border border-white/10 text-xs font-medium tracking-wide text-zinc-400 hover:text-white" data-cat="all">
+                    <span class="cat-icon mr-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    </span>Todos
+                </button>
+                <button onclick="filterCategory('Automoción')" class="category-btn whitespace-nowrap px-4 py-2 rounded-lg border border-white/10 text-xs font-medium tracking-wide text-zinc-400 hover:text-white" data-cat="Automoción">
+                    <span class="cat-icon mr-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A1 1 0 0 0 14.5 6h-5a1 1 0 0 0-.8.4L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+                    </span>Automoción
+                </button>
+                <button onclick="filterCategory('Ferretodo')" class="category-btn whitespace-nowrap px-4 py-2 rounded-lg border border-white/10 text-xs font-medium tracking-wide text-zinc-400 hover:text-white" data-cat="Ferretodo">
+                    <span class="cat-icon mr-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    </span>Ferretodo
+                </button>
+                <button onclick="filterCategory('Charly Bikes')" class="category-btn whitespace-nowrap px-4 py-2 rounded-lg border border-white/10 text-xs font-medium tracking-wide text-zinc-400 hover:text-white" data-cat="Charly Bikes">
+                    <span class="cat-icon mr-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+                    </span>Charly Bikes
+                </button>
+                <button onclick="filterCategory('Hogar')" class="category-btn whitespace-nowrap px-4 py-2 rounded-lg border border-white/10 text-xs font-medium tracking-wide text-zinc-400 hover:text-white" data-cat="Hogar">
+                    <span class="cat-icon mr-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    </span>Hogar
+                </button>
+                <button onclick="filterCategory('Otros')" class="category-btn whitespace-nowrap px-4 py-2 rounded-lg border border-white/10 text-xs font-medium tracking-wide text-zinc-400 hover:text-white" data-cat="Otros">
+                    <span class="cat-icon mr-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    </span>Otros
+                </button>
+            </div>
+            <div class="flex gap-3 items-center flex-shrink-0">
+                <button onclick="toggleAdmin()" class="p-3 rounded-xl border border-white/10 text-zinc-400 hover:text-zt-red hover:border-zt-red/40 transition-all" title="Panel Admin">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+                <button onclick="toggleCart()" class="relative p-3 rounded-xl border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 transition-all" title="Carrito">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="cartBadge" class="absolute -top-1 -right-1 w-5 h-5 bg-zt-red rounded-full text-[10px] font-bold flex items-center justify-center hidden count-anim">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== ADMIN PANEL ========== -->
+<div id="adminPanel" class="hidden border-b border-white/5 bg-zt-dark/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+            <div>
+                <h3 class="text-xl font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-6 h-6 text-zt-red"></i>
+                    Panel de Administración
+                </h3>
+                <p class="text-sm text-zinc-500 mt-1">Agrega, edita o elimina productos del catálogo</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="exportProducts()" class="px-4 py-2 rounded-lg border border-white/10 text-xs font-medium text-zinc-400 hover:text-white hover:border-white/20 transition-all flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i> Exportar
+                </button>
+                <label class="px-4 py-2 rounded-lg border border-white/10 text-xs font-medium text-zinc-400 hover:text-white hover:border-white/20 transition-all flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Importar
+                    <input type="file" accept=".json" onchange="importProducts(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+        <form id="productForm" onsubmit="saveProduct(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="hidden" id="editId" value="">
+            <div>
+                <label class="text-xs text-zinc-500 mb-1 block">Nombre del producto *</label>
+                <input type="text" id="pName" required placeholder="Ej: Aceite de motor 5W-30" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+            </div>
+            <div>
+                <label class="text-xs text-zinc-500 mb-1 block">Precio (USD) *</label>
+                <input type="number" id="pPrice" required step="0.01" min="0" placeholder="Ej: 29.99" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+            </div>
+            <div>
+                <label class="text-xs text-zinc-500 mb-1 block">Categoría *</label>
+                <select id="pCategory" required class="input-field w-full px-4 py-3 rounded-xl text-sm">
+                    <option value="">Seleccionar...</option>
+                    <option value="Automoción">🚗 Automoción</option>
+                    <option value="Ferretodo">🔧 Ferretodo</option>
+                    <option value="Charly Bikes">🚲 Charly Bikes</option>
+                    <option value="Hogar">🏠 Hogar</option>
+                    <option value="Otros">📦 Otros</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs text-zinc-500 mb-1 block">URL de imagen</label>
+                <input type="url" id="pImage" placeholder="https://..." class="input-field w-full px-4 py-3 rounded-xl text-sm">
+            </div>
+            <div class="md:col-span-2 lg:col-span-3">
+                <label class="text-xs text-zinc-500 mb-1 block">Descripción</label>
+                <input type="text" id="pDesc" placeholder="Breve descripción del producto" class="input-field w-full px-4 py-3 rounded-xl text-sm">
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn-red flex-1 py-3 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span id="submitBtnText">Agregar</span>
+                </button>
+                <button type="button" onclick="resetForm()" class="px-4 py-3 rounded-xl border border-white/10 text-zinc-400 hover:text-white transition-all">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========== PRODUCT GRID ========== -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl md:text-3xl font-semibold text-white">Nuestros Productos</h2>
+            <p id="productCount" class="text-sm text-zinc-500 mt-1">0 productos disponibles</p>
+        </div>
+        <div class="hidden md:flex items-center gap-2 text-xs text-zinc-500">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            Toca "Comprar" para enviar por WhatsApp
+        </div>
+    </div>
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    <div id="emptyState" class="hidden text-center py-24">
+        <div class="empty-state inline-block mb-6">
+            <div class="w-24 h-24 rounded-2xl glass flex items-center justify-center mx-auto">
+                <i data-lucide="package-open" class="w-12 h-12 text-zinc-600"></i>
+            </div>
+        </div>
+        <h3 class="text-xl font-semibold text-zinc-400 mb-2">No hay productos aún</h3>
+        <p class="text-sm text-zinc-600 mb-6 max-w-md mx-auto">Abre el panel de administración (⚙️) para agregar tus primeros productos al catálogo.</p>
+        <button onclick="toggleAdmin()" class="btn-red px-6 py-3 rounded-xl text-white font-semibold text-sm inline-flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i> Agregar Producto
+        </button>
+    </div>
+</section>
+
+<!-- ========== CART SIDEBAR ========== -->
+<div id="cartOverlay" class="hidden fixed inset-0 z-50 modal-backdrop" onclick="toggleCart()"></div>
+<div id="cartSidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-zt-dark border-l border-white/5 z-50 transform translate-x-full transition-transform duration-500 ease-out flex flex-col">
+    <div class="flex items-center justify-between p-6 border-b border-white/5">
+        <h3 class="text-lg font-semibold flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-zt-red"></i>
+            Mi Carrito
+        </h3>
+        <button onclick="toggleCart()" class="p-2 rounded-lg hover:bg-white/5 transition-all">
+            <i data-lucide="x" class="w-5 h-5 text-zinc-400"></i>
+        </button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-hide"></div>
+    <div id="cartEmpty" class="flex-1 flex items-center justify-center">
+        <div class="text-center">
+            <i data-lucide="shopping-bag" class="w-16 h-16 text-zinc-700 mx-auto mb-4"></i>
+            <p class="text-zinc-500 text-sm">Tu carrito está vacío</p>
+        </div>
+    </div>
+    <div id="cartFooter" class="hidden border-t border-white/5 p-6 space-y-4">
+        <div class="flex justify-between items-center">
+            <span class="text-zinc-400 text-sm">Total estimado</span>
+            <span id="cartTotal" class="text-2xl font-bold text-white">$0.00</span>
+        </div>
+        <button onclick="sendCartWhatsApp()" class="btn-wa w-full py-4 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Enviar Pedido por WhatsApp
+        </button>
+        <button onclick="clearCart()" class="w-full py-3 rounded-xl border border-white/10 text-zinc-500 text-xs font-medium hover:text-zt-red hover:border-zt-red/30 transition-all">
+            Vaciar carrito
+        </button>
+    </div>
+</div>
+
+<!-- ========== DETAIL MODAL ========== -->
+<div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 modal-backdrop">
+    <div class="bg-zt-dark border border-white/5 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()"></div>
+</div>
+
+<!-- ========== TOASTS ========== -->
+<div id="toastContainer" class="fixed top-24 right-4 sm:right-6 z-[60] space-y-3 pointer-events-none"></div>
+
+<!-- ========== FOOTER ========== -->
+<footer class="border-t border-white/5 bg-zt-black">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <h4 class="text-xl font-black tracking-tight"><span class="text-zt-red">ZONA</span> TEKNO<span class="text-zt-red">PLUS</span></h4>
+                <p class="text-xs text-zinc-600 mt-1">Tu tienda de confianza</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://wa.me/584148865426" target="_blank" class="w-10 h-10 rounded-full bg-zt-wa/10 flex items-center justify-center text-zt-wa hover:bg-zt-wa/20 transition-all">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                </a>
+                <a href="https://wa.me/584148865426" target="_blank" class="text-xs text-zinc-500 hover:text-white transition-all">+58 414-886-5426</a>
+            </div>
+            <p class="text-[10px] text-zinc-700">© 2025 ZONA TEKNOPLUS</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ========== FLOATING WHATSAPP ========== -->
+<a href="https://wa.me/584148865426?text=Hola%20ZONA%20TEKNOPLUS!%20Vengo%20del%20cat%C3%A1logo%20online" target="_blank" class="fixed bottom-6 left-6 z-40 w-14 h-14 bg-zt-wa rounded-full flex items-center justify-center shadow-lg shadow-zt-wa/30 hover:scale-110 transition-transform">
+    <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+const WHATSAPP='584148865426';
+let products=JSON.parse(localStorage.getItem('zt_products')||'[]');
+let cart=JSON.parse(localStorage.getItem('zt_cart')||'[]');
+let currentFilter='all',searchTerm='';
+
+function catIcon(c){
+    const icons={
+        'Automoción':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A1 1 0 0 0 14.5 6h-5a1 1 0 0 0-.8.4L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>',
+        'Ferretodo':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+        'Charly Bikes':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>',
+        'Hogar':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+        'Otros':'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>'
+    };
+    return '<span class="inline-flex items-center justify-center w-4 h-4 mr-1">'+(icons[c]||icons['Otros'])+'</span>';
+}
+
+function saveProducts(){localStorage.setItem('zt_products',JSON.stringify(products))}
+function saveCart(){localStorage.setItem('zt_cart',JSON.stringify(cart))}
+function waSVG(){return'<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'}
+
+function renderProducts(){
+    const grid=document.getElementById('productGrid'),empty=document.getElementById('emptyState'),count=document.getElementById('productCount');
+    const adminOpen=!document.getElementById('adminPanel').classList.contains('hidden');
+    let filtered=products.filter(p=>{
+        const mc=currentFilter==='all'||p.category===currentFilter;
+        const ms=p.name.toLowerCase().includes(searchTerm.toLowerCase())||p.desc.toLowerCase().includes(searchTerm.toLowerCase())||p.category.toLowerCase().includes(searchTerm.toLowerCase());
+        return mc&&ms;
+    });
+    count.textContent=`${filtered.length} producto${filtered.length!==1?'s':''} disponible${filtered.length!==1?'s':''}`;
+    if(!filtered.length){grid.innerHTML='';empty.classList.remove('hidden');return}
+    empty.classList.add('hidden');
+    grid.innerHTML=filtered.map(p=>`
+        <div class="product-card glass rounded-2xl overflow-hidden group cursor-pointer relative" onclick="showDetail(${p.id})">
+            ${adminOpen?`<div class="absolute top-3 right-3 z-10 flex gap-1.5" onclick="event.stopPropagation()">
+                <button onclick="editProduct(${p.id})" class="w-8 h-8 rounded-lg bg-black/60 backdrop-blur-sm flex items-center justify-center text-zinc-300 hover:text-white hover:bg-zt-red/80 transition-all" title="Editar"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button onclick="deleteProduct(${p.id})" class="w-8 h-8 rounded-lg bg-black/60 backdrop-blur-sm flex items-center justify-center text-zinc-300 hover:text-white hover:bg-red-600/80 transition-all" title="Eliminar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>`:''}
+            <div class="relative aspect-square overflow-hidden bg-zt-gray">
+                <img src="${p.image||'https://picsum.photos/seed/prod-'+p.id+'/400/400'}" alt="${p.name}" class="card-img w-full h-full object-cover" onerror="this.src='https://picsum.photos/seed/fb-${p.id}/400/400'" loading="lazy">
+                <div class="absolute top-3 left-3"><span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-[10px] font-medium tracking-wide text-zinc-300">${catIcon(p.category)} ${p.category}</span></div>
+                ${!adminOpen&&cart.find(c=>c.id===p.id)?`<div class="absolute bottom-3 right-3 w-8 h-8 bg-zt-red rounded-full flex items-center justify-center shadow-lg"><span class="text-xs font-bold count-anim">${cart.find(c=>c.id===p.id).qty}</span></div>`:''}
+            </div>
+            <div class="p-5">
+                <h3 class="font-semibold text-white text-sm leading-tight mb-1 line-clamp-2 group-hover:text-zt-red transition-colors">${p.name}</h3>
+                <p class="text-xs text-zinc-500 mb-4 line-clamp-1">${p.desc||'Sin descripción'}</p>
+                <div class="flex items-end justify-between">
+                    <div><span class="text-[10px] text-zinc-600 block">Precio</span><span class="text-xl font-bold text-white">$${p.price.toFixed(2)}</span></div>
+                    <div class="flex gap-2" onclick="event.stopPropagation()">
+                        <button onclick="addToCart(${p.id})" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 hover:bg-zt-red hover:text-white hover:border-zt-red transition-all" title="Agregar al carrito"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                        <button onclick="buyNow(${p.id})" class="btn-wa px-4 h-10 rounded-xl text-white text-xs font-medium flex items-center gap-1.5" title="Comprar por WhatsApp">${waSVG()} Comprar</button>
+                    </div>
+                </div>
+            </div>
+        </div>`).join('');
+    lucide.createIcons();
+}
+
+function showDetail(id){
+    const p=products.find(x=>x.id===id);if(!p)return;
+    const modal=document.getElementById('detailModal');
+    modal.querySelector('div').innerHTML=`
+        <div class="relative aspect-[4/3] overflow-hidden rounded-t-2xl bg-zt-gray">
+            <img src="${p.image||'https://picsum.photos/seed/prod-'+p.id+'/600/450'}" alt="${p.name}" class="w-full h-full object-cover" onerror="this.src='https://picsum.photos/seed/fb-${p.id}/600/450'">
+            <button onclick="closeDetail()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/70 transition-all"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <span class="absolute top-4 left-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-black/50 backdrop-blur-sm text-xs font-medium text-zinc-200">${catIcon(p.category)} ${p.category}</span>
+        </div>
+        <div class="p-6">
+            <h2 class="text-xl font-bold text-white mb-2">${p.name}</h2>
+            <p class="text-sm text-zinc-400 mb-6">${p.desc||'Sin descripción disponible'}</p>
+            <div class="flex items-center justify-between mb-6"><span class="text-3xl font-bold text-white">$${p.price.toFixed(2)}</span><span class="text-xs text-zinc-600">Precio en USD</span></div>
+            <div class="flex gap-3">
+                <button onclick="addToCart(${p.id});closeDetail()" class="flex-1 py-3.5 rounded-xl border border-white/10 text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-white/5 transition-all"><i data-lucide="shopping-bag" class="w-4 h-4"></i> Agregar al Carrito</button>
+                <button onclick="buyNow(${p.id});closeDetail()" class="flex-1 btn-wa py-3.5 rounded-xl text-white font-medium text-sm flex items-center justify-center gap-2">${waSVG()} Comprar Ahora</button>
+            </div>
+        </div>`;
+    modal.classList.remove('hidden');
+    modal.onclick=e=>{if(e.target===modal)closeDetail()};
+    lucide.createIcons();
+}
+function closeDetail(){document.getElementById('detailModal').classList.add('hidden')}
+
+function addToCart(id){
+    const p=products.find(x=>x.id===id);if(!p)return;
+    const ex=cart.find(c=>c.id===id);
+    if(ex)ex.qty++;else cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+    saveCart();updateCartBadge();renderProducts();showToast(p.name+' agregado al carrito','success');
+}
+function removeFromCart(id){cart=cart.filter(c=>c.id!==id);saveCart();updateCartBadge();renderCart();renderProducts()}
+function updateQty(id,d){const i=cart.find(c=>c.id===id);if(!i)return;i.qty+=d;if(i.qty<=0){removeFromCart(id);return}saveCart();updateCartBadge();renderCart();renderProducts()}
+function clearCart(){cart=[];saveCart();updateCartBadge();renderCart();renderProducts();showToast('Carrito vaciado','info')}
+function updateCartBadge(){const b=document.getElementById('cartBadge'),t=cart.reduce((s,c)=>s+c.qty,0);if(t>0){b.textContent=t;b.classList.remove('hidden')}else b.classList.add('hidden')}
+
+function renderCart(){
+    const items=document.getElementById('cartItems'),empty=document.getElementById('cartEmpty'),footer=document.getElementById('cartFooter'),totalEl=document.getElementById('cartTotal');
+    if(!cart.length){items.classList.add('hidden');empty.classList.remove('hidden');footer.classList.add('hidden');return}
+    empty.classList.add('hidden');items.classList.remove('hidden');footer.classList.remove('hidden');
+    totalEl.textContent='$'+cart.reduce((s,c)=>s+c.price*c.qty,0).toFixed(2);
+    items.innerHTML=cart.map(c=>`
+        <div class="flex gap-4 p-3 rounded-xl bg-white/[0.03] border border-white/5">
+            <div class="w-16 h-16 rounded-lg bg-zt-gray overflow-hidden flex-shrink-0"><img src="${products.find(p=>p.id===c.id)?.image||'https://picsum.photos/seed/cart-'+c.id+'/100/100'}" class="w-full h-full object-cover" onerror="this.src='https://picsum.photos/seed/fb-${c.id}/100/100'" loading="lazy"></div>
+            <div class="flex-1 min-w-0">
+                <h4 class="text-sm font-medium text-white truncate">${c.name}</h4>
+                <p class="text-sm font-bold text-zt-red mt-0.5">$${c.price.toFixed(2)}</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <button onclick="updateQty(${c.id},-1)" class="qty-btn w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-zinc-400 text-xs">−</button>
+                    <span class="text-sm font-medium w-6 text-center">${c.qty}</span>
+                    <button onclick="updateQty(${c.id},1)" class="qty-btn w-7 h-7 rounded-lg border border-white/10 flex items-center justify-center text-zinc-400 text-xs">+</button>
+                </div>
+            </div>
+            <div class="flex flex-col items-end justify-between">
+                <button onclick="removeFromCart(${c.id})" class="p-1 rounded text-zinc-600 hover:text-zt-red transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                <span class="text-xs text-zinc-500">$${(c.price*c.qty).toFixed(2)}</span>
+            </div>
+        </div>`).join();
+    lucide.createIcons();
+}
+
+function toggleCart(){
+    const s=document.getElementById('cartSidebar'),o=document.getElementById('cartOverlay'),open=!s.classList.contains('translate-x-full');
+    if(open){s.classList.add('translate-x-full');o.classList.add('hidden');document.body.style.overflow=''}
+    else{renderCart();s.classList.remove('translate-x-full');o.classList.remove('hidden');document.body.style.overflow='hidden'}
+}
+
+function buyNow(id){
+    const p=products.find(x=>x.id===id);if(!p)return;
+    const msg=`🛒 *Nuevo Pedido - ZONA TEKNOPLUS*\n\n📦 *${p.name}*\n💰 Precio: $${p.price.toFixed(2)}\n🏷️ Categoría: ${p.category}\n${p.desc?'📝 '+p.desc+'\n':''}\n📝 Cantidad: 1\n\nTotal: *$${p.price.toFixed(2)}*\n\n¡Gracias por tu preferencia! 😊`;
+    window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg),'_blank');
+}
+function sendCartWhatsApp(){
+    if(!cart.length)return;
+    const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+    let msg='🛒 *Pedido - ZONA TEKNOPLUS*\n━━━━━━━━━━━━━━━\n\n';
+    cart.forEach((c,i)=>{msg+=(i+1)+'. *'+c.name+'*\n   💰 $'+c.price.toFixed(2)+' × '+c.qty+' = *$'+(c.price*c.qty).toFixed(2)+'*\n\n'});
+    msg+='━━━━━━━━━━━━━━━\n💵 *Total: $'+total.toFixed(2)+'*\n\n¡Gracias por tu compra! 🙏';
+    window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg),'_blank');
+}
+
+function toggleAdmin(){const p=document.getElementById('adminPanel');p.classList.toggle('hidden');if(!p.classList.contains('hidden')){p.scrollIntoView({behavior:'smooth',block:'start'});renderProducts()}}
+
+function saveProduct(e){
+    e.preventDefault();const eid=document.getElementById('editId').value;
+    const data={name:document.getElementById('pName').value.trim(),price:parseFloat(document.getElementById('pPrice').value),category:document.getElementById('pCategory').value,image:document.getElementById('pImage').value.trim(),desc:document.getElementById('pDesc').value.trim()};
+    if(eid){const idx=products.findIndex(p=>p.id===parseInt(eid));if(idx!==-1){products[idx]={...products[idx],...data};showToast('Producto actualizado ✏️','success')}}
+    else{const nid=products.length?Math.max(...products.map(p=>p.id))+1:1;products.push({id:nid,...data});showToast('Producto agregado ✅','success')}
+    saveProducts();resetForm();renderProducts();
+}
+function editProduct(id){
+    const p=products.find(x=>x.id===id);if(!p)return;
+    document.getElementById('editId').value=p.id;document.getElementById('pName').value=p.name;document.getElementById('pPrice').value=p.price;document.getElementById('pCategory').value=p.category;document.getElementById('pImage').value=p.image||'';document.getElementById('pDesc').value=p.desc||'';
+    document.getElementById('submitBtnText').textContent='Actualizar';toggleAdmin();document.getElementById('pName').focus();
+}
+function deleteProduct(id){const p=products.find(x=>x.id===id);if(!p)return;if(confirm('¿Eliminar "'+p.name+'" del catálogo?')){products=products.filter(x=>x.id!==id);cart=cart.filter(c=>c.id!==id);saveProducts();saveCart();updateCartBadge();renderProducts();showToast('Producto eliminado 🗑️','info')}}
+function resetForm(){document.getElementById('productForm').reset();document.getElementById('editId').value='';document.getElementById('submitBtnText').textContent='Agregar'}
+
+function exportProducts(){const b=new Blob([JSON.stringify(products,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='zt_catalogo_'+new Date().toISOString().split('T')[0]+'.json';a.click();URL.revokeObjectURL(u);showToast('Catálogo exportado 📁','success')}
+function importProducts(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(Array.isArray(d)){d.forEach(i=>{if(i.name&&i.price){const nid=products.length?Math.max(...products.map(p=>p.id))+1:1;products.push({id:nid,name:i.name,price:parseFloat(i.price),category:i.category||'Otros',desc:i.desc||'',image:i.image||''})}});saveProducts();renderProducts();showToast(d.length+' producto(s) importados 📥','success')}}catch{showToast('Error al importar archivo','error')}};r.readAsText(f);e.target.value=''}
+
+function filterCategory(cat){currentFilter=cat;document.querySelectorAll('.category-btn').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));renderProducts()}
+document.getElementById('searchInput').addEventListener('input',e=>{searchTerm=e.target.value;renderProducts()});
+
+function showToast(msg,type='info'){
+    const c=document.getElementById('toastContainer');
+    const colors={success:'border-zt-wa/30 bg-zt-wa/10',error:'border-red-500/30 bg-red-500/10',info:'border-zt-red/30 bg-zt-red/10'};
+    const t=document.createElement('div');t.className='toast pointer-events-auto px-5 py-3 rounded-xl border '+colors[type]+' backdrop-blur-xl text-sm text-white font-medium shadow-2xl';
+    t.textContent=msg;c.appendChild(t);setTimeout(()=>{t.style.animation='fadeOut .3s ease forwards';setTimeout(()=>t.remove(),300)},3000);
+}
+
+renderProducts();updateCartBadge();lucide.createIcons();
+</script>
+</body>
+</html>
